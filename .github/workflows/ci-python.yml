@@ -1,0 +1,36 @@
+name: CI — Python AI Service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/ai-service/**"
+      - ".github/workflows/ci-python.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "services/ai-service/**"
+      - ".github/workflows/ci-python.yml"
+
+jobs:
+  python:
+    name: Ruff & pytest (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies (Python 3.12)
+        run: uv sync --python 3.12 --frozen
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: pytest
+        run: uv run pytest

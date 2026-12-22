@@ -1,0 +1,71 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-msvc-vs2026",
+      "displayName": "Windows MSVC (Visual Studio 2026 x64)",
+      "description": "Configure with Visual Studio 18 2026 generator targeting x64",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/vs2026",
+      "cacheVariables": {
+        "CODE_ENGINE_BUILD_CLI": "ON",
+        "CODE_ENGINE_BUILD_TESTS": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "portable-debug",
+      "displayName": "Portable Debug (auto-detected generator)",
+      "description": "Cross-platform debug build using the host default CMake generator",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CODE_ENGINE_BUILD_CLI": "ON",
+        "CODE_ENGINE_BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-msvc-vs2026-debug",
+      "configurePreset": "windows-msvc-vs2026",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-vs2026-release",
+      "configurePreset": "windows-msvc-vs2026",
+      "configuration": "Release"
+    },
+    {
+      "name": "portable-debug",
+      "configurePreset": "portable-debug"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "windows-msvc-vs2026-debug",
+      "configurePreset": "windows-msvc-vs2026",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "portable-debug",
+      "configurePreset": "portable-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

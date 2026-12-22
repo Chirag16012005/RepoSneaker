@@ -1,0 +1,26 @@
+{
+  "name": "reposneaker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered codebase intelligence and change-impact analysis platform",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @reposneaker/web --filter @reposneaker/api run dev",
+    "dev:web": "pnpm --filter @reposneaker/web run dev",
+    "dev:api": "pnpm --filter @reposneaker/api run dev",
+    "build": "pnpm -r --if-present run build",
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}\"",
+    "clean": "pnpm -r --if-present run clean"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}

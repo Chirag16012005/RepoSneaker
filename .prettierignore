@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+out
+.next
+coverage
+.venv
+__pycache__
+pnpm-lock.yaml
+services/code-engine/build
+services/code-engine/out
+*.min.js

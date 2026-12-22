@@ -1,0 +1,42 @@
+name: CI — C++20 Code Engine
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/code-engine/**"
+      - ".github/workflows/ci-cpp.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "services/code-engine/**"
+      - ".github/workflows/ci-cpp.yml"
+
+jobs:
+  cpp:
+    name: Build & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S services/code-engine -B services/code-engine/build -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build services/code-engine/build --config Debug
+
+      - name: Test
+        run: ctest --test-dir services/code-engine/build -C Debug --output-on-failure
+
+      - name: Run CLI
+        shell: pwsh
+        run: |
+          if ($IsWindows) {
+            ./services/code-engine/build/Debug/code_engine_cli.exe
+          } else {
+            ./services/code-engine/build/code_engine_cli
+          }
