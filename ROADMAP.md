@@ -1,6 +1,6 @@
 # RepoSneaker Roadmap
 
-## Phase 0 — Project Foundation *(Current)*
+## Phase 0 — Project Foundation *(Complete)*
 
 - [x] Monorepo root workspace (`pnpm`), formatting, `.gitignore`, `.editorconfig`, `.env.example`.
 - [x] Next.js App Router frontend with dark/light theme, core routes, reusable components, honest empty states, and live API health status.
@@ -10,14 +10,16 @@
 - [x] Docker Compose configuration for PostgreSQL 16 (`pgvector`, `pg_trgm`) and Redis bound to `127.0.0.1`.
 - [x] Architecture documentation, initial ADRs, Windows setup guide, and GitHub Actions CI workflows.
 
-## Phase 1 — Custom C++20 Tree-sitter Code Intelligence Engine
+## Phase 1 — Custom C++20 Tree-sitter Code Intelligence Engine *(In progress)*
 
-- Integrate Tree-sitter C library and grammars (C++, TypeScript, JavaScript, Python).
-- Implement RAII parser wrappers and normalized AST traversal.
-- Extract symbols, definitions, imports, and cross-file reference candidates.
-- Build AST-boundary semantic chunker preserving exact byte/line spans.
-- Build directed call/dependency graph tagging edges as `resolved`, `ambiguous`, or `unresolved`.
-- Integrate GoogleTest suite and reproducible parsing benchmarks.
+- [x] Integrate pinned Tree-sitter C runtime and C++ grammar with CMake FetchContent.
+- [x] Implement RAII parser wrapper, recursive traversal, normalized source locations, and JSON serialization.
+- [x] Extract C++ function definitions, classes, structs, namespaces, includes, using declarations, and call expressions.
+- [x] Scan repositories, skip common generated/dependency/build folders, and support basic root `.gitignore` exclusions.
+- [x] Build per-index symbol IDs, file/symbol adjacency edges, initial name-based reference resolution, and forward/reverse BFS.
+- [ ] Add TypeScript, JavaScript, and Python grammars.
+- [ ] Improve C++ overload, namespace, template, macro, and include-path resolution; implement complete Git ignore semantics.
+- [ ] Add focused parser/resolution tests and reproducible benchmarks in a later verification pass.
 
 ## Phase 2 — Node-API Bindings, Database Schema & Ingestion Pipeline
 
