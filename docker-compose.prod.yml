@@ -1,0 +1,130 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+    image: reposneaker-ai:local
+    build:
+      context: ./services/ai-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      AI_SERVICE_ENV: production
+      AI_SERVICE_HOST: 0.0.0.0
+      AI_SERVICE_PORT: 8000
+
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Required}
+
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:?Required}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-45}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-1536}
+
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-none}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?Required}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-32}
+
+      RERANKER_PROVIDER: ${RERANKER_PROVIDER:-none}
+      RERANKER_MODEL: ${RERANKER_MODEL:-}
+      RERANKER_API_KEY: ${RERANKER_API_KEY:-}
+
+      MAX_CONTEXT_TOKENS: ${MAX_CONTEXT_TOKENS:-6000}
+      MAX_AGENT_STEPS: ${MAX_AGENT_STEPS:-8}
+
+  api:
+    image: reposneaker-api:local
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      API_PREFIX: api/v1
+
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      REDIS_URL: redis://redis:6379
+      QUEUE_DRIVER: bullmq
+
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Required}
+
+      JWT_SECRET: ${JWT_SECRET:?Required}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:?Required}
+
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+
+      REPO_WORKSPACE_ROOT: /var/reposneaker/workspaces
+      MAX_REPO_FILES: ${MAX_REPO_FILES:-10000}
+      MAX_FILE_BYTES: ${MAX_FILE_BYTES:-524288}
+      CLONE_TIMEOUT_MS: ${CLONE_TIMEOUT_MS:-120000}
+
+      RATE_LIMIT_TTL_SECONDS: ${RATE_LIMIT_TTL_SECONDS:-60}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-120}
+
+      GITHUB_DEFAULT_TOKEN: ${GITHUB_DEFAULT_TOKEN:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+
+    volumes:
+      - repo_workspaces:/var/reposneaker/workspaces
+
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  worker:
+    image: reposneaker-api:local
+    command: ["node", "services/workers/dist/main.js"]
+    restart: unless-stopped
+    stop_grace_period: 3m
+    depends_on:
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+    environment:
+      NODE_ENV: production
+
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      REDIS_URL: redis://redis:6379
+      QUEUE_DRIVER: bullmq
+
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Required}
+
+      REPO_WORKSPACE_ROOT: /var/reposneaker/workspaces
+      MAX_REPO_FILES: ${MAX_REPO_FILES:-10000}
+      MAX_FILE_BYTES: ${MAX_FILE_BYTES:-524288}
+      CLONE_TIMEOUT_MS: ${CLONE_TIMEOUT_MS:-120000}
+
+    volumes:
+      - repo_workspaces:/var/reposneaker/workspaces
+
+volumes:
+  redis_data:
+  repo_workspaces:

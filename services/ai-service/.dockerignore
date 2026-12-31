@@ -1,0 +1,15 @@
+.env
+.env.*
+**/.env
+**/.env.*
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+**/*.log
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+.git

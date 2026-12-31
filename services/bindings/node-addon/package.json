@@ -1,0 +1,17 @@
+{
+  "name": "@reposneaker/code-engine-native",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./build/Release/code_engine_napi.node",
+  "scripts": {
+    "build": "node scripts/build-addon.js",
+    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "node-addon-api": "^8.3.0",
+    "node-api-headers": "^1.4.0"
+  },
+  "devDependencies": {
+    "cmake-js": "^7.3.1"
+  }
+}

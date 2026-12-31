@@ -35,8 +35,14 @@ jobs:
       - name: Run CLI
         shell: pwsh
         run: |
-          if ($IsWindows) {
-            ./services/code-engine/build/Debug/code_engine_cli.exe
+          $cli = if ($IsWindows) {
+            "./services/code-engine/build/Debug/code_engine_cli.exe"
           } else {
-            ./services/code-engine/build/code_engine_cli
+            "./services/code-engine/build/code_engine_cli"
           }
+          & $cli --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $cli version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $cli parse services/code-engine/sample_main.cpp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

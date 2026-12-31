@@ -1,0 +1,43 @@
+# Environment variables and secrets
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Git metadata
+.git
+
+# Node.js dependencies
+**/node_modules
+**/.pnpm-store
+
+# Next.js generated files
+**/.next
+
+# Python dependencies and caches
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.pyc
+
+# Generated build artifacts
+**/dist
+**/build
+**/coverage
+
+# Repository workspaces
+**/.reposneaker-workspaces
+
+# Logs
+**/*.log
+
+# IDE configuration
+.vscode
+.idea
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db

@@ -1,96 +1,75 @@
 # RepoSneaker
 
-**RepoSneaker** is a production-oriented codebase intelligence and change-impact analysis platform designed around a custom C++20 Tree-sitter engine, PostgreSQL hybrid retrieval, LangGraph-based multi-step investigation, and reproducible ML evaluation.
+**RepoSneaker** is a full-stack, production-oriented AI codebase intelligence and change-impact analysis platform powered by a custom C++20 Tree-sitter engine, native Node.js N-API bindings, PostgreSQL hybrid retrieval (`pgvector` + FTS + `pg_trgm`), LangGraph multi-step investigation, and an interactive Cytoscape.js knowledge graph explorer.
 
-> **Current Status:** Phase 0 is complete. Phase 1 has a working C++ Tree-sitter parser, repository indexer, symbol table, and initial dependency graph CLI. Other languages, full C++ reference resolution, persistence, and ingestion remain future work.
-
-## Architecture Snapshot
+## Architecture
 
 ```text
-apps/web (Next.js, port 3000)
-   └── GET /api/v1/health ──▶ apps/api (NestJS, port 4000, Swagger /api/docs)
-                                 ├── local CLI ──▶ services/code-engine (C++20 + Tree-sitter C++)
-                                 ├── planned ──▶ services/ai-service (FastAPI, Python 3.12, port 8000)
-                                 ├── planned ──▶ PostgreSQL 16 (pgvector, pg_trgm, FTS, graph tables)
-                                 └── planned ──▶ Redis (BullMQ queues)
+apps/web (Next.js 15, React 19, Tailwind, Monaco, Cytoscape.js, port 3000)
+   └── REST + SSE (JWT) ──▶ apps/api (NestJS 11, port 4000, Swagger /api/docs)
+                              ├── @reposneaker/shared-types & @reposneaker/contracts
+                              ├── @reposneaker/database (Drizzle ORM + 14-table SQL migrations)
+                              ├── @reposneaker/code-engine-sdk (N-API primary, CLI fallback)
+                              │     └── services/code-engine (C++20: C, C++, Python, JS, TS, TSX)
+                              ├── @reposneaker/workers (Safe git clone/diff + BullMQ / inline)
+                              └── HTTP + SSE ──▶ services/ai-service (FastAPI + LangGraph, port 8001)
 ```
-
-## Workspace Structure
-
-- `apps/web/` — Next.js App Router frontend (dark-first with light theme toggle, live backend health indicator, workspace layout foundations).
-- `apps/api/` — NestJS backend API (`GET /api/v1/health`, Zod env validation, structured request logging, global validation/error envelope, CORS, Swagger, graceful shutdown).
-- `services/code-engine/` — C++20 Tree-sitter parser, repository scanner, symbol/dependency graph JSON, and CLI (`parse`, `index`, `graph`, `deps`).
-- `services/ai-service/` — `uv`-managed Python 3.12 FastAPI service (`GET /health`, Pydantic settings, pytest, Ruff).
-- `services/bindings/node-addon/`, `services/workers/` — Documented placeholders for future phases.
-- `packages/` — Documented placeholders (`contracts`, `code-engine-sdk`, `database`, `shared-types`).
-- `evaluation/` — Documented placeholders (`datasets`, `benchmarks`, `reports`).
-- `infrastructure/` — PostgreSQL extension initialization SQL (`vector`, `pg_trgm`) and monitoring placeholder.
-- `docs/` — Architecture overview, ADRs, API overview, and Windows setup guide.
-- `.github/workflows/` — CI pipelines for TypeScript, Python, and C++ (no automatic deployment).
 
 ## Quick Start (Windows PowerShell)
 
-### 1. Environment variables
+```powershell
+# 1. Copy environment template (configure DATABASE_URL, JWT_SECRET, SETTINGS_ENCRYPTION_KEY)
+Copy-Item .env.example .env
+
+# 2. Install workspace dependencies
+pnpm install
+
+# 3. Build TypeScript packages & API
+pnpm --filter @reposneaker/shared-types --filter @reposneaker/contracts --filter @reposneaker/database --filter @reposneaker/code-engine-sdk --filter @reposneaker/workers --filter @reposneaker/api run build
+
+# 4. Run API (port 4000), Web (port 3000), and BullMQ worker concurrently
+pnpm dev
+
+# Or run individually:
+# pnpm dev:api
+# pnpm dev:web
+# pnpm dev:worker
+
+# 5. Run Python AI service (port 8001 recommended on Windows if Postgres occupies 8000)
+$uv = "C:\Users\lenov\AppData\Roaming\Python\Python314\Scripts\uv.exe"
+& $uv run --directory services/ai-service uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
+```
+
+## Production Deployment (Docker Compose)
 
 ```powershell
 Copy-Item .env.example .env
-# Edit .env and set POSTGRES_PASSWORD before starting Docker Compose.
+# Set strong POSTGRES_PASSWORD, JWT_SECRET, and SETTINGS_ENCRYPTION_KEY in .env
+docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-### 2. Install Node dependencies
+## Verification Commands
 
 ```powershell
-pnpm install
+# C++20 Engine
+cmake --build services/code-engine/build/vs2026 --config Debug
+ctest --test-dir services/code-engine/build/vs2026 -C Debug --output-on-failure
+
+# Native N-API Addon
+pnpm --filter @reposneaker/code-engine-native run build
+
+# Python AI Service
+& $uv run --directory services/ai-service ruff check .
+& $uv run --directory services/ai-service pytest
+
+# Frontend build & typecheck
+pnpm --filter @reposneaker/web run typecheck
+pnpm --filter @reposneaker/web run build
 ```
 
-### 3. Run services
+## Required External Credentials (Optional / Feature-Scoped)
 
-```powershell
-# Backend API (http://localhost:4000/api/v1/health, Swagger: http://localhost:4000/api/docs)
-pnpm dev:api
-
-# Frontend (http://localhost:3000)
-pnpm dev:web
-
-# Or run both together:
-pnpm dev
-
-# Python AI service (http://127.0.0.1:8000/health)
-Set-Location services/ai-service
-uv sync --python 3.12
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-### 4. Build and run C++20 engine (Visual Studio 2026 / MSVC)
-
-```powershell
-cmake --preset windows-msvc-vs2026 -S services/code-engine
-cmake --build services/code-engine/build/vs2026 --config Debug --target code_engine_cli
-.\services\code-engine\build\vs2026\Debug\code_engine_cli.exe index .
-```
-
-### 5. Local PostgreSQL & Redis (requires Docker Desktop)
-
-```powershell
-docker compose up -d
-docker compose ps
-docker compose down
-```
-
-### 6. Quality checks
-
-```powershell
-pnpm run typecheck
-pnpm run lint
-pnpm run build
-pnpm run test
-pnpm --filter @reposneaker/api run test:e2e
-```
-
-## Documentation
-
-- [Roadmap](ROADMAP.md)
-- [Architecture Overview](docs/architecture/overview.md)
-- [Windows Development Setup](docs/development-windows.md)
-- [API Overview](docs/api/overview.md)
-- [Architecture Decision Records](docs/decisions/README.md)
+- **LLM Provider (`LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`):** Required only for natural-language synthesis (OpenAI, Anthropic, Google Gemini, or local Ollama). Without it, RepoSneaker still returns deterministic structural/graph findings and exact source citations.
+- **Embedding Provider (`EMBEDDING_PROVIDER`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`):** Required for `pgvector` semantic similarity search. Without it, retrieval uses PostgreSQL FTS + `pg_trgm` symbol search + 1-hop graph expansion.
+- **GitHub Token (`GITHUB_DEFAULT_TOKEN` or per-user Settings):** Required only for private repositories.
+- **GitHub Webhook Secret (`GITHUB_WEBHOOK_SECRET`):** Required only for signed `/api/v1/webhooks/github` push events.

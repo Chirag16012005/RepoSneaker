@@ -9,9 +9,10 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @reposneaker/web --filter @reposneaker/api run dev",
+    "dev": "pnpm --parallel --filter @reposneaker/web --filter @reposneaker/api --filter @reposneaker/workers run dev",
     "dev:web": "pnpm --filter @reposneaker/web run dev",
     "dev:api": "pnpm --filter @reposneaker/api run dev",
+    "dev:worker": "pnpm --filter @reposneaker/workers run dev",
     "build": "pnpm -r --if-present run build",
     "lint": "pnpm -r --if-present run lint",
     "typecheck": "pnpm -r --if-present run typecheck",

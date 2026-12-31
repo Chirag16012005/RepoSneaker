@@ -11,7 +11,7 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: "Return API service health metadata" })
   @ApiOkResponse({ type: HealthResponseDto })
-  getHealth(): HealthResponseDto {
+  getHealth() {
     return this.healthService.getHealth();
   }
 }

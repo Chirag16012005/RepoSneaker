@@ -1,46 +1,15 @@
 # RepoSneaker Roadmap
 
-## Phase 0 — Project Foundation *(Complete)*
+- [x] **Phase 0 / Milestone 1 — Foundation:** Monorepo packages (`shared-types`, `contracts`, `database`, `code-engine-sdk`, `workers`), Drizzle ORM schema & 14-table SQL migrations (`pgvector`, `pg_trgm`, FTS, HNSW), CI workflow fixes.
+- [x] **Milestone 2 — C++20 Multi-Language Engine:** Tree-sitter C, C++, Python, JavaScript, TypeScript, and TSX parsing; safe recursive scanning (`.gitignore`, symlink protection, sensitive file & binary filtering); normalized IR; CLI (`parse`, `index`, `graph`, `deps`, `version`, `--version`, `--help`).
+- [x] **Milestone 3 — Cross-File Intelligence & Bindings:** Conservative import/include/symbol/inheritance resolution (`resolved`/`ambiguous`/`unresolved`), BFS/DFS traversal, syntax-aware chunking with overlap, N-API addon (`code_engine_napi.node`), PostgreSQL persistence.
+- [x] **Milestone 4 — Retrieval & Graph RAG:** Configurable embedding providers with SHA-256 deduplication cache, `pgvector` cosine search, PostgreSQL FTS & `pg_trgm` symbol search, Reciprocal Rank Fusion (RRF), 1-hop graph expansion, cross-encoder/Cohere/deterministic reranking, token-budgeted context builder.
+- [x] **Milestone 5 — LangGraph Agentic Investigation:** Stateful LangGraph workflow (`plan` → `primary_retrieval` → conditional `follow_up` → `synthesize`), 10 read-only commit-scoped tools, SSE streaming, prompt-injection fencing, citation grounding.
+- [x] **Milestone 6 — Auth, GitHub Ingestion & Change Impact:** JWT/scrypt auth, AES-256-GCM encrypted provider settings, safe Git clone/fetch/diff, BullMQ worker + inline fallback, signed GitHub webhooks, commit-scoped diff-to-symbol impact analysis with confirmed vs potential paths.
+- [x] **Milestone 7 — Product Interface & Deployment:** Full Next.js 15 dark-first UI (`/login`, `/register`, `/dashboard`, `/repositories`, `/repositories/[id]` with Cytoscape.js knowledge graph, Monaco source viewer, streaming AI chat, and change-impact analysis, `/settings`), production Dockerfiles, and `docker-compose.prod.yml`.
 
-- [x] Monorepo root workspace (`pnpm`), formatting, `.gitignore`, `.editorconfig`, `.env.example`.
-- [x] Next.js App Router frontend with dark/light theme, core routes, reusable components, honest empty states, and live API health status.
-- [x] NestJS backend API on port `4000` (`/api/v1/health`, Zod env validation, error filter, structured logging, CORS, Swagger, graceful shutdown, unit + e2e tests).
-- [x] Platform-independent C++20 static library, CLI, CMake presets (VS 2026 + portable), and CTest unit tests.
-- [x] `uv`-managed Python 3.12 FastAPI AI service foundation (`/health`, Pydantic settings, pytest, Ruff).
-- [x] Docker Compose configuration for PostgreSQL 16 (`pgvector`, `pg_trgm`) and Redis bound to `127.0.0.1`.
-- [x] Architecture documentation, initial ADRs, Windows setup guide, and GitHub Actions CI workflows.
+## Runtime Verification Pending External Infrastructure
 
-## Phase 1 — Custom C++20 Tree-sitter Code Intelligence Engine *(In progress)*
-
-- [x] Integrate pinned Tree-sitter C runtime and C++ grammar with CMake FetchContent.
-- [x] Implement RAII parser wrapper, recursive traversal, normalized source locations, and JSON serialization.
-- [x] Extract C++ function definitions, classes, structs, namespaces, includes, using declarations, and call expressions.
-- [x] Scan repositories, skip common generated/dependency/build folders, and support basic root `.gitignore` exclusions.
-- [x] Build per-index symbol IDs, file/symbol adjacency edges, initial name-based reference resolution, and forward/reverse BFS.
-- [ ] Add TypeScript, JavaScript, and Python grammars.
-- [ ] Improve C++ overload, namespace, template, macro, and include-path resolution; implement complete Git ignore semantics.
-- [ ] Add focused parser/resolution tests and reproducible benchmarks in a later verification pass.
-
-## Phase 2 — Node-API Bindings, Database Schema & Ingestion Pipeline
-
-- Thin N-API / `node-addon-api` bridge in `services/bindings/node-addon` and `packages/code-engine-sdk`.
-- Drizzle ORM schema + SQL migrations in `packages/database` (`pgvector`, FTS, `pg_trgm`, adjacency-list graph tables).
-- GitHub App read-only repository access and commit-pinned BullMQ ingestion workers.
-
-## Phase 3 — Hybrid Retrieval & Reranking
-
-- Semantic vector retrieval, PostgreSQL Full Text Search, trigram/symbol lookup, and graph expansion.
-- Reciprocal Rank Fusion (RRF) and cross-encoder reranking inside `services/ai-service`.
-- Offline retrieval evaluation harness (`evaluation/datasets`, `evaluation/benchmarks`).
-
-## Phase 4 — Multi-Step Investigation & Change-Impact Analysis
-
-- LangGraph multi-step investigation agent enforcing repository + commit scoping and verifiable citations.
-- SSE streaming endpoints in `apps/api` and grounded repository chat UI.
-- Git diff parsing, blast-radius traversal across dependency edges, and impacted-test identification.
-
-## Phase 5 — Production Hardening, Auth & Cloud Deployment
-
-- Authentication, organizations, RBAC, and strict tenant/repository authorization guards.
-- OpenTelemetry observability, structured traces, and AWS deployment templates.
-- Full reproducible ML evaluation reports and systems latency/throughput benchmarks.
+- Live Docker Compose container startup (`docker` is not installed on the current Windows host).
+- `pgvector` extension on local PostgreSQL 17 (or switching to `pgvector/pgvector:pg16` in Docker).
+- Live LLM/embedding calls when external provider API keys are supplied in Settings or `.env`.

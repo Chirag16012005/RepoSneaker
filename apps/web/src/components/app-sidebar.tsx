@@ -6,10 +6,13 @@ import {
   FolderGit2,
   Home,
   LayoutDashboard,
+  LogIn,
+  LogOut,
   Settings,
   TerminalSquare,
   X,
 } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -19,14 +22,9 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-export function AppSidebar({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function AppSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
 
   return (
     <>
@@ -85,12 +83,30 @@ export function AppSidebar({
         </nav>
 
         <div className="border-t border-border p-3">
-          <div className="rounded-md border border-border bg-background/60 p-3 text-xs">
-            <p className="font-medium text-foreground">Phase 0 Foundation</p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
-              GitHub ingestion, AST indexing, and AI investigation are not active yet.
-            </p>
-          </div>
+          {user ? (
+            <div className="space-y-2">
+              <div className="rounded-md border border-border bg-background/60 px-3 py-2 text-xs">
+                <p className="truncate font-medium text-foreground">{user.name}</p>
+                <p className="truncate text-muted-foreground">{user.email}</p>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              Sign in
+            </Link>
+          )}
         </div>
       </aside>
     </>
